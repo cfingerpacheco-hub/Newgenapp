@@ -21,20 +21,23 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Instalar dependencias Android
-  shell: bash
-  run: |  SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-    set +o pipefail
-    yes | "$SDKMANAGER" --licenses
-    set -o pipefail
-    "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+      - name: Instalar Android SDK
+        shell: bash
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+
       - name: Preparar codificador
         run: bash scripts/prepare_lame.sh
 
       - name: Compilar APK
         run: gradle :app:assembleDebug --stacktrace
 
-      - uses: actions/upload-artifact@v4
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
         with:
           name: PlaylistDrop-APK
           path: app/build/outputs/apk/debug/app-debug.apk
